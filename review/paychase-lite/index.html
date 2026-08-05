@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PayChase Lite — 연체 인보이스 리마인더</title>
+  <meta name="description" content="연체 인보이스만 넣으면, 공손→단호 리마인더가 스케줄대로 나갑니다. 회계 스위트 없이. 카드 없는 웨이트리스트." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* PayChase Lite tokens — NOT BriefQuote (Syne/teal/cream) · NOT PayNudge (Bricolage/night/nudge) */
+      --ink: #1c2430;
+      --ink-soft: #445164;
+      --muted: #6d7a8c;
+      --paper: #e6ebf2;
+      --paper-deep: #d5dde8;
+      --surface: #f5f7fa;
+      --line: rgba(28, 36, 48, 0.12);
+      --slate: #243447;
+      --slate-mid: #31485f;
+      --calm: #5a7d8c;
+      --calm-soft: rgba(90, 125, 140, 0.16);
+      --copper: #b4532a;
+      --copper-deep: #8f3f1f;
+      --copper-soft: rgba(180, 83, 42, 0.14);
+      --ok: #2f6b4f;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 16px;
+      --space-4: 24px;
+      --space-5: 40px;
+      --space-6: 64px;
+      --space-7: 96px;
+      --font-display: "Instrument Serif", "Noto Sans KR", serif;
+      --font-ui: "DM Sans", "Noto Sans KR", sans-serif;
+      --font-body: "Noto Sans KR", "DM Sans", sans-serif;
+      --target: 44px;
+      --max: 1080px;
+      --radius: 4px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background:
+        radial-gradient(820px 480px at 8% -8%, rgba(90, 125, 140, 0.18), transparent 58%),
+        radial-gradient(720px 420px at 96% 6%, rgba(180, 83, 42, 0.10), transparent 52%),
+        linear-gradient(180deg, #dce4ee 0%, var(--paper) 38%, #e2e8f0 100%);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+    .shell { width: min(var(--max), calc(100% - 32px)); margin: 0 auto; }
+
+    /* —— Hero plane (full-bleed) —— */
+    .hero-plane {
+      position: relative;
+      color: #f3f6f9;
+      overflow: hidden;
+      min-height: min(100svh, 860px);
+      background:
+        radial-gradient(900px 520px at 78% 18%, rgba(180, 83, 42, 0.22), transparent 55%),
+        radial-gradient(700px 480px at 12% 80%, rgba(90, 125, 140, 0.28), transparent 50%),
+        linear-gradient(155deg, #1a2736 0%, var(--slate) 42%, #2a3d52 100%);
+    }
+    .hero-plane::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(243, 246, 249, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(243, 246, 249, 0.035) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(180deg, rgba(0,0,0,0.55), transparent 85%);
+      pointer-events: none;
+      animation: grid-drift 28s linear infinite;
+    }
+    @keyframes grid-drift {
+      from { transform: translateY(0); }
+      to { transform: translateY(48px); }
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-4) 0 0;
+      gap: var(--space-3);
+      position: relative;
+      z-index: 2;
+    }
+    .brand {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(1.55rem, 3.4vw, 1.9rem);
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      line-height: 1.1;
+    }
+    .brand span {
+      font-family: var(--font-ui);
+      font-size: 0.55em;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-left: 0.35em;
+      opacity: 0.72;
+      vertical-align: 0.2em;
+    }
+    .top-meta {
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: rgba(243, 246, 249, 0.62);
+      white-space: nowrap;
+    }
+
+    .hero {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: var(--space-6);
+      align-items: end;
+      padding: var(--space-6) 0 var(--space-7);
+      min-height: calc(min(100svh, 860px) - 72px);
+    }
+    @media (max-width: 860px) {
+      .hero {
+        grid-template-columns: 1fr;
+        align-items: start;
+        gap: var(--space-5);
+        padding: var(--space-5) 0 var(--space-6);
+        min-height: auto;
+      }
+      .hero-plane { min-height: auto; }
+    }
+
+    .hero-copy { max-width: 34rem; }
+    .hero-brand {
+      font-family: var(--font-display);
+      font-size: clamp(2.6rem, 7vw, 3.75rem);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      margin: 0 0 var(--space-4);
+      animation: rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .hero-brand em {
+      font-style: italic;
+      color: #f0c4a8;
+    }
+    .hero-promise {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: clamp(1.15rem, 2.4vw, 1.35rem);
+      line-height: 1.45;
+      letter-spacing: -0.02em;
+      margin: 0 0 var(--space-3);
+      color: rgba(243, 246, 249, 0.96);
+      animation: rise 700ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+    }
+    .hero-support {
+      margin: 0 0 var(--space-5);
+      color: rgba(243, 246, 249, 0.68);
+      font-size: 1rem;
+      max-width: 30rem;
+      animation: rise 700ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+      animation: rise 700ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: var(--target);
+      padding: 0 22px;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, #c96436 0%, var(--copper) 100%);
+      color: #fff8f4;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.98rem;
+      text-decoration: none;
+      border: 1px solid rgba(255, 248, 244, 0.12);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      transition: transform 160ms ease, filter 160ms ease;
+    }
+    .btn-primary:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    .btn-primary:focus-visible {
+      outline: 2px solid #f0c4a8;
+      outline-offset: 3px;
+    }
+    .cta-note {
+      font-size: 0.88rem;
+      color: rgba(243, 246, 249, 0.58);
+      font-family: var(--font-ui);
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Dominant product visual — escalation rail (not cards/stats/badges) */
+    .escalation {
+      position: relative;
+      align-self: center;
+      min-height: 320px;
+      animation: rise 900ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+    }
+    .escalation-track {
+      position: absolute;
+      left: 18px;
+      top: 12px;
+      bottom: 12px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--calm), #e8b089 50%, var(--copper));
+      opacity: 0.85;
+    }
+    .esc-step {
+      position: relative;
+      padding: 0 0 var(--space-4) 48px;
+    }
+    .esc-step:last-child { padding-bottom: 0; }
+    .esc-dot {
+      position: absolute;
+      left: 10px;
+      top: 6px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(243, 246, 249, 0.85);
+      background: var(--slate-mid);
+    }
+    .esc-step[data-tone="polite"] .esc-dot { background: var(--calm); }
+    .esc-step[data-tone="firm"] .esc-dot { background: #d4925a; }
+    .esc-step[data-tone="direct"] .esc-dot { background: var(--copper); }
+    .esc-label {
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(243, 246, 249, 0.55);
+      margin-bottom: 6px;
+    }
+    .esc-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 2.5vw, 1.65rem);
+      line-height: 1.15;
+      margin: 0 0 6px;
+      letter-spacing: -0.02em;
+    }
+    .esc-body {
+      margin: 0;
+      font-size: 0.92rem;
+      color: rgba(243, 246, 249, 0.62);
+      max-width: 22rem;
+    }
+    .esc-sample {
+      margin-top: 10px;
+      font-family: var(--font-ui);
+      font-size: 0.86rem;
+      font-style: italic;
+      color: rgba(243, 246, 249, 0.78);
+      border-left: 2px solid rgba(243, 246, 249, 0.18);
+      padding-left: 12px;
+    }
+
+    /* —— Sections —— */
+    section { padding: var(--space-6) 0; }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3.2vw, 2.25rem);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin: 0 0 var(--space-2);
+    }
+    .section-lead {
+      margin: 0 0 var(--space-5);
+      color: var(--ink-soft);
+      max-width: 36rem;
+    }
+
+    .objections {
+      display: grid;
+      gap: 0;
+      border-top: 1px solid var(--line);
+    }
+    .obj {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: var(--space-4);
+      padding: var(--space-4) 0;
+      border-bottom: 1px solid var(--line);
+    }
+    @media (max-width: 720px) {
+      .obj { grid-template-columns: 1fr; gap: var(--space-2); }
+    }
+    .obj dt {
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 1.02rem;
+      letter-spacing: -0.01em;
+      margin: 0;
+      color: var(--ink);
+    }
+    .obj dd {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.98rem;
+    }
+    .obj dd strong { color: var(--ink); font-weight: 600; }
+
+    /* —— Waitlist —— */
+    .waitlist {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: clamp(24px, 4vw, 40px);
+      box-shadow: 0 18px 40px rgba(28, 36, 48, 0.06);
+    }
+    .waitlist h2 { margin-top: 0; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-4);
+    }
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-family: var(--font-ui);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .hint {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    input, select {
+      min-height: var(--target);
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      font: inherit;
+      color: var(--ink);
+      font-weight: 400;
+    }
+    input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--calm);
+      outline-offset: 2px;
+    }
+    input[aria-invalid="true"], select[aria-invalid="true"] {
+      border-color: var(--copper);
+      background: #fff8f5;
+    }
+    .hp {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    .form-actions {
+      margin-top: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2);
+    }
+    .btn-submit {
+      min-height: var(--target);
+      padding: 0 22px;
+      border: none;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, #c96436 0%, var(--copper) 100%);
+      color: #fff8f4;
+      font-family: var(--font-ui);
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+    .btn-submit:disabled { opacity: 0.55; cursor: wait; }
+    .btn-submit:focus-visible {
+      outline: 2px solid var(--copper);
+      outline-offset: 3px;
+    }
+    .form-note {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      max-width: 36rem;
+    }
+    .form-msg {
+      margin: var(--space-3) 0 0;
+      min-height: 1.4em;
+      font-family: var(--font-ui);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .form-msg[data-state="ok"] { color: var(--ok); }
+    .form-msg[data-state="error"] { color: var(--copper-deep); }
+
+    footer.disclaimer {
+      padding: 0 0 var(--space-6);
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    footer.disclaimer strong { color: var(--ink-soft); }
+  </style>
+</head>
+<body>
+  <header class="hero-plane">
+    <div class="shell top">
+      <a class="brand" href="#top">PayChase<span>Lite</span></a>
+      <p class="top-meta">카드 없음 · 웨이트리스트</p>
+    </div>
+
+    <div class="shell hero" id="top">
+      <div class="hero-copy">
+        <p class="hero-brand">PayChase <em>Lite</em></p>
+        <h1 class="hero-promise">연체 인보이스만 넣으면, 공손→단호 리마인더가 스케줄대로 나갑니다. (회계 스위트 없이)</h1>
+        <p class="hero-support">청구는 보냈는데 입금이 안 올 때 — 관계 망치지 않고 리마인더를 보내고 회수합니다. 얼리 액세스와 샘플 리마인더 미리보기.</p>
+        <div class="cta-row">
+          <a class="btn-primary" href="#waitlist">웨이트리스트 등록</a>
+          <span class="cta-note">카드 없음 · 결제 UI 없음</span>
+        </div>
+      </div>
+
+      <div class="escalation" aria-hidden="true">
+        <div class="escalation-track"></div>
+        <div class="esc-step" data-tone="polite">
+          <div class="esc-dot"></div>
+          <div class="esc-label">Day 3 · 공손</div>
+          <p class="esc-title">가볍게 확인</p>
+          <p class="esc-body">일정만 맞춰 드릴까요, 하는 톤.</p>
+          <p class="esc-sample">“혹시 인보이스 확인하셨을까요? 편하게 알려주세요.”</p>
+        </div>
+        <div class="esc-step" data-tone="firm">
+          <div class="esc-dot"></div>
+          <div class="esc-label">Day 7 · 단호</div>
+          <p class="esc-title">일정 리마인드</p>
+          <p class="esc-body">기한·금액·다음 단계를 분명히.</p>
+          <p class="esc-sample">“지급 일정이 지났습니다. 이번 주 중 입금 부탁드려요.”</p>
+        </div>
+        <div class="esc-step" data-tone="direct">
+          <div class="esc-dot"></div>
+          <div class="esc-label">Day 14 · 직설</div>
+          <p class="esc-title">마지막 정중 독촉</p>
+          <p class="esc-body">추심이 아닌 프리랜서 예의 독촉.</p>
+          <p class="esc-sample">“미입금이 계속되면 추가 작업 일정을 조정해야 합니다.”</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="shell" aria-labelledby="obj-title">
+      <h2 class="section-title" id="obj-title">이런 생각, 짧게 답합니다</h2>
+      <p class="section-lead">결제사·메일 예약·추심과 헷갈리지 않도록 선을 분명히 합니다.</p>
+      <dl class="objections">
+        <div class="obj">
+          <dt>“Stripe/토스가 보내지 않나?”</dt>
+          <dd>그들은 결제사 톤입니다. 우리는 <strong>관계 톤</strong>(공손→단호)과 일정만 다룹니다.</dd>
+        </div>
+        <div class="obj">
+          <dt>“Gmail 예약발송이면?”</dt>
+          <dd>스케줄·문구·추적·다음 단계가 <strong>한 화면</strong>에 있습니다.</dd>
+        </div>
+        <div class="obj">
+          <dt>“추심/법무 아님?”</dt>
+          <dd>맞습니다. <strong>프리랜서 예의 독촉</strong>만. 추심·신용조회는 Out of scope입니다.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="shell" id="waitlist" aria-labelledby="wait-title">
+      <div class="waitlist" id="waitlist-box">
+        <h2 class="section-title" id="wait-title">웨이트리스트 등록</h2>
+        <p class="section-lead">얼리 액세스 + 샘플 리마인더 미리보기. 카드 없이 이메일만으로 등록합니다.</p>
+        <form id="waitlist-form" novalidate
+          data-endpoint="https://webhook.site/629251c0-66bf-4f06-a5d2-ce5c49f27b8b"
+          data-endpoint-status="locked"
+          data-variant="A"
+          data-product="paychase-lite">
+          <div class="form-grid">
+            <label for="email">
+              이메일 <span class="hint">(필수)</span>
+              <input id="email" type="email" name="email" required autocomplete="email"
+                inputmode="email" placeholder="you@studio.kr" />
+            </label>
+            <label for="role">
+              역할 <span class="hint">(필수)</span>
+              <select id="role" name="role" required>
+                <option value="" disabled selected>선택</option>
+                <option value="solo_freelancer">솔로 / 프리랜서</option>
+                <option value="studio_2_5">스튜디오 2–5인</option>
+                <option value="other">기타</option>
+              </select>
+            </label>
+            <label for="overdue_90d">
+              최근 90일 내 미수 독촉 경험 <span class="hint">(필수)</span>
+              <select id="overdue_90d" name="overdue_90d" required>
+                <option value="" disabled selected>선택</option>
+                <option value="Y">예</option>
+                <option value="N">아니오</option>
+              </select>
+            </label>
+            <label for="tool">
+              주로 쓰는 청구 수단 <span class="hint">(필수)</span>
+              <select id="tool" name="tool" required>
+                <option value="" disabled selected>선택</option>
+                <option value="stripe">Stripe</option>
+                <option value="paypal">PayPal</option>
+                <option value="toss_bank">토스·계좌이체</option>
+                <option value="pdf_email">PDF·메일</option>
+                <option value="other">기타</option>
+              </select>
+            </label>
+          </div>
+          <label class="hp" for="website" aria-hidden="true">
+            웹사이트
+            <input id="website" type="text" name="website" tabindex="-1" autocomplete="off" />
+          </label>
+          <div class="form-actions">
+            <button class="btn-submit" type="submit">웨이트리스트 등록</button>
+            <p class="form-note">출시·샘플 미리보기 알림만 보냅니다. 지금 결제·카드 입력 없음. 불필요한 개인정보는 받지 않습니다.</p>
+          </div>
+          <p class="form-msg" id="form-msg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <footer class="shell disclaimer">
+      <p>
+        <strong>범위.</strong>
+        PayChase Lite는 프리랜서·소규모 스튜디오의 예의 있는 미수 리마인더입니다.
+        전자세금계산서·추심·법무·자동 입금대사·전체 회계 ERP는 7일 검증 Out of scope입니다.
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var form = document.getElementById("waitlist-form");
+      var email = document.getElementById("email");
+      var role = document.getElementById("role");
+      var overdue = document.getElementById("overdue_90d");
+      var tool = document.getElementById("tool");
+      var website = document.getElementById("website");
+      var msg = document.getElementById("form-msg");
+      var KEY = "paychase_lite_waitlist_v1";
+      if (!form || !email || !role || !overdue || !tool || !msg) return;
+
+      function setMsg(text, state) {
+        msg.textContent = text;
+        msg.dataset.state = state || "";
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (website && website.value) {
+          setMsg("등록됐어요. 샘플 리마인더 미리보기 일정을 메일로 알려드릴게요.", "ok");
+          form.reset();
+          return;
+        }
+
+        var value = (email.value || "").trim();
+        var okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+        var okRole = !!role.value;
+        var okOverdue = !!overdue.value;
+        var okTool = !!tool.value;
+        email.setAttribute("aria-invalid", okEmail ? "false" : "true");
+        role.setAttribute("aria-invalid", okRole ? "false" : "true");
+        overdue.setAttribute("aria-invalid", okOverdue ? "false" : "true");
+        tool.setAttribute("aria-invalid", okTool ? "false" : "true");
+        if (!okEmail || !okRole || !okOverdue || !okTool) {
+          setMsg("필수 항목을 확인해 주세요.", "error");
+          if (!okEmail) email.focus();
+          else if (!okRole) role.focus();
+          else if (!okOverdue) overdue.focus();
+          else tool.focus();
+          return;
+        }
+
+        var entry = {
+          email: value,
+          role: role.value,
+          overdue_90d: overdue.value,
+          tool: tool.value,
+          variant: form.dataset.variant || "A",
+          source: "paychase-lite-waitlist",
+          product: form.dataset.product || "paychase-lite",
+          at: new Date().toISOString()
+        };
+        var endpoint = (form.dataset.endpoint || "").trim();
+        var btn = form.querySelector('button[type="submit"]');
+        btn.disabled = true;
+
+        function doneOk() {
+          try {
+            var list = JSON.parse(localStorage.getItem(KEY) || "[]");
+            list.push(entry);
+            localStorage.setItem(KEY, JSON.stringify(list));
+          } catch (_) {}
+          setMsg("등록됐어요. 샘플 리마인더 미리보기 일정을 메일로 알려드릴게요.", "ok");
+          form.reset();
+          email.removeAttribute("aria-invalid");
+          role.removeAttribute("aria-invalid");
+          overdue.removeAttribute("aria-invalid");
+          tool.removeAttribute("aria-invalid");
+          btn.disabled = false;
+        }
+
+        if (!endpoint) {
+          doneOk();
+          return;
+        }
+
+        fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(entry)
+        })
+          .then(function (res) {
+            if (!res.ok) throw new Error("bad status");
+            doneOk();
+          })
+          .catch(function () {
+            setMsg("제출에 실패했어요. 잠시 후 다시 시도해 주세요.", "error");
+            btn.disabled = false;
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BriefQuote KR — 3분 만에 KR 견적 PDF</title>
+  <meta name="description" content="브리프 붙여넣기 → 부가세·선금·유효기간 포함 견적. 프리랜서용." />
+  <meta property="og:title" content="BriefQuote KR — 3분 만에 KR 견적 PDF" />
+  <meta property="og:description" content="브리프 붙여넣기 → 부가세·선금·유효기간 포함 견적. 프리랜서용." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #101820;
+      --ink-soft: #3a4654;
+      --paper: #e8eef3;
+      --paper-deep: #d5dee8;
+      --surface: #f5f8fb;
+      --line: rgba(16, 24, 32, 0.12);
+      --accent: #0a6e6a;
+      --accent-deep: #085652;
+      --warn: #c45c26;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 16px;
+      --space-4: 24px;
+      --space-5: 40px;
+      --space-6: 64px;
+      --space-7: 96px;
+      --radius: 2px;
+      --font-display: "Syne", "IBM Plex Sans KR", sans-serif;
+      --font-body: "IBM Plex Sans KR", sans-serif;
+      --shadow-doc: 0 28px 60px rgba(16, 24, 32, 0.18);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 700px at 85% 10%, rgba(10, 110, 106, 0.14), transparent 55%),
+        linear-gradient(165deg, #f7fafc 0%, var(--paper) 48%, var(--paper-deep) 100%);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-4) 0;
+    }
+    .brand {
+      font-family: var(--font-display); font-weight: 800; font-size: 1.25rem;
+      letter-spacing: -0.03em; text-decoration: none; color: inherit;
+    }
+    .brand span { color: var(--accent); }
+    .top-meta { font-size: 0.8125rem; color: var(--ink-soft); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-6);
+      align-items: center;
+      min-height: calc(100vh - 88px);
+      padding: var(--space-5) 0 var(--space-6);
+    }
+    .hero-copy {
+      max-width: 36rem;
+      animation: rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .eyebrow {
+      margin: 0 0 var(--space-3);
+      font-size: 0.8125rem; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-deep);
+    }
+    .brand-hero {
+      margin: 0 0 var(--space-4);
+      font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(2.5rem, 5.5vw, 4rem);
+      line-height: 0.95; letter-spacing: -0.045em;
+    }
+    .brand-hero em { font-style: normal; color: var(--accent); }
+    .headline {
+      margin: 0 0 var(--space-3);
+      font-size: clamp(1.2rem, 2.3vw, 1.55rem);
+      font-weight: 600; line-height: 1.4; letter-spacing: -0.02em;
+    }
+    .support {
+      margin: 0 0 var(--space-5);
+      font-size: 1.05rem; color: var(--ink-soft); max-width: 34rem;
+    }
+
+    .cta { display: grid; gap: var(--space-3); max-width: 30rem; }
+    .field { display: grid; gap: 6px; }
+    .field label {
+      font-size: 0.8125rem; font-weight: 600; color: var(--ink-soft);
+    }
+    .field input, .field select, .field textarea {
+      width: 100%; min-height: 48px; padding: 0 14px;
+      border: 1px solid var(--line); border-radius: var(--radius);
+      background: var(--surface); color: var(--ink);
+      font: inherit; font-size: 0.975rem; outline: none;
+      transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+    .field textarea { min-height: 72px; padding: 12px 14px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(10, 110, 106, 0.18);
+    }
+    .field input[aria-invalid="true"], .field select[aria-invalid="true"] {
+      border-color: var(--warn);
+    }
+    .grid-2 {
+      display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2);
+    }
+    .cta button {
+      min-height: 52px; width: 100%; padding: 0 18px; border: 0;
+      border-radius: var(--radius); background: var(--ink); color: #f5f8fb;
+      font: inherit; font-weight: 600; font-size: 0.95rem; cursor: pointer;
+      transition: transform 120ms ease, background 120ms ease;
+    }
+    .cta button:hover { background: #1c2834; }
+    .cta button:active { transform: translateY(1px); }
+    .cta button:focus-visible {
+      outline: 3px solid rgba(10, 110, 106, 0.45); outline-offset: 2px;
+    }
+    .cta-hint { margin: 0; font-size: 0.8125rem; color: var(--ink-soft); }
+    .cta-msg {
+      margin: 0; min-height: 1.25rem; font-size: 0.875rem; font-weight: 500;
+    }
+    .cta-msg[data-state="error"] { color: var(--warn); }
+    .cta-msg[data-state="ok"] { color: var(--accent-deep); }
+
+    .hero-visual {
+      position: relative; min-height: 420px;
+      animation: slide-in 900ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+    }
+    .doc {
+      position: relative; width: min(100%, 420px); margin-left: auto;
+      background: #fff; border: 1px solid var(--line);
+      box-shadow: var(--shadow-doc); padding: 28px 28px 32px;
+      transform: rotate(1.25deg);
+    }
+    .doc::before {
+      content: ""; position: absolute; inset: 10px -14px -18px 18px;
+      background: rgba(16, 24, 32, 0.06); z-index: -1; transform: rotate(-3deg);
+    }
+    .doc-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: var(--space-3); margin-bottom: var(--space-4);
+      padding-bottom: var(--space-3); border-bottom: 1px solid var(--line);
+    }
+    .doc-title {
+      margin: 0; font-family: var(--font-display);
+      font-size: 1.375rem; letter-spacing: -0.03em;
+    }
+    .doc-meta { margin: 6px 0 0; font-size: 0.75rem; color: var(--ink-soft); }
+    .pill-stack { display: grid; gap: 6px; justify-items: end; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; font-size: 0.6875rem; font-weight: 600;
+      color: var(--accent-deep); background: rgba(10, 110, 106, 0.1);
+      border: 1px solid rgba(10, 110, 106, 0.22); white-space: nowrap;
+      animation: pulse-soft 2.8s ease-in-out infinite;
+    }
+    .pill:nth-child(2) { animation-delay: 0.35s; }
+    .pill:nth-child(3) { animation-delay: 0.7s; }
+    .pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .lines { display: grid; gap: 10px; margin: 0 0 var(--space-4); }
+    .line {
+      height: 10px; background: linear-gradient(90deg, #e7edf3, #f3f6f9);
+      border-radius: 1px;
+    }
+    .line.w80 { width: 80%; } .line.w60 { width: 60%; } .line.w95 { width: 95%; }
+    .table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+    .table th, .table td {
+      padding: 8px 0; border-bottom: 1px solid var(--line); text-align: left;
+    }
+    .table th { color: var(--ink-soft); font-weight: 500; }
+    .table td:last-child, .table th:last-child { text-align: right; }
+    .total {
+      display: flex; justify-content: space-between;
+      margin-top: var(--space-3); padding-top: var(--space-3);
+      font-weight: 700; font-size: 0.9375rem;
+    }
+    .footnote {
+      margin: var(--space-4) 0 0; font-size: 0.6875rem;
+      color: var(--ink-soft); line-height: 1.5;
+    }
+
+    .below {
+      padding: var(--space-6) 0 var(--space-7);
+      border-top: 1px solid var(--line);
+      animation: rise 700ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+    }
+    .below h2 {
+      margin: 0 0 var(--space-4);
+      font-family: var(--font-display); font-size: 1.5rem;
+      letter-spacing: -0.03em;
+    }
+    .qa { display: grid; gap: 0; max-width: 720px; }
+    .qa details {
+      border-bottom: 1px solid var(--line); padding: var(--space-3) 0;
+    }
+    .qa summary {
+      cursor: pointer; font-weight: 600; list-style: none;
+      display: flex; justify-content: space-between; gap: var(--space-3);
+    }
+    .qa summary::-webkit-details-marker { display: none; }
+    .qa summary::after { content: "+"; color: var(--accent); font-weight: 700; }
+    .qa details[open] summary::after { content: "–"; }
+    .qa p { margin: var(--space-2) 0 0; color: var(--ink-soft); max-width: 40rem; }
+    .price-note {
+      margin: var(--space-5) 0 0; font-size: 0.875rem; color: var(--ink-soft);
+    }
+
+    footer {
+      padding: var(--space-4) 0 var(--space-5);
+      border-top: 1px solid var(--line);
+      color: var(--ink-soft); font-size: 0.8125rem;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateX(28px) rotate(1.25deg); }
+      to { opacity: 1; transform: translateX(0) rotate(1.25deg); }
+    }
+    @keyframes pulse-soft {
+      0%, 100% { background: rgba(10, 110, 106, 0.1); }
+      50% { background: rgba(10, 110, 106, 0.18); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    @media (max-width: 900px) {
+      .shell { width: min(100% - 32px, 1120px); }
+      .hero {
+        grid-template-columns: 1fr; gap: var(--space-5);
+        min-height: auto; padding: var(--space-4) 0 var(--space-5);
+      }
+      /* Goal-Gradient / Fitts: CTA first on mobile thumb zone */
+      .hero-copy { order: 1; }
+      .hero-visual { min-height: 0; order: 2; }
+      .doc { margin: 0 auto; width: min(100%, 320px); transform: rotate(0.5deg); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <a class="brand" href="#top">Brief<span>Quote</span></a>
+      <p class="top-meta">BriefQuote KR</p>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="brand-hero">
+        <div class="hero-copy">
+          <p class="eyebrow">클라이언트 브리프 → KR-first 견적 PDF</p>
+          <h1 class="brand-hero" id="brand-hero">Brief<em>Quote</em> KR</h1>
+          <p class="headline">
+            카톡·메일로 온 의뢰를 붙여넣으면, 3분 안에 부가세·유효기간·선금 조건이 들어간 견적 PDF.
+          </p>
+          <p class="support">
+            엑셀 복붙·ChatGPT 초안 대신, 한국 프리랜서 견적에 필요한 항목을 한 흐름으로 정리합니다.
+          </p>
+
+          <!-- CTO: server capture via webhook.site (CORS on); expires ~2026-07-28 -->
+          <form class="cta" id="waitlist-form" novalidate data-endpoint="https://webhook.site/fcecdca4-7594-4dd8-9ade-c76fc0c55713" data-variant="A">
+            <div class="field">
+              <label for="email">이메일</label>
+              <input id="email" name="email" type="email" autocomplete="email"
+                inputmode="email" placeholder="you@studio.kr" required />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="role">역할</label>
+                <select id="role" name="role" required>
+                  <option value="" selected disabled>선택</option>
+                  <option value="design">디자인</option>
+                  <option value="video">영상</option>
+                  <option value="marketing">마케팅</option>
+                  <option value="web">웹·개발</option>
+                  <option value="other">기타 프리랜서</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="quotes">주간 견적 횟수</label>
+                <select id="quotes" name="quotes" required>
+                  <option value="" selected disabled>선택</option>
+                  <option value="0-1">0–1</option>
+                  <option value="2-4">2–4</option>
+                  <option value="5+">5+</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="pain">지금 가장 짜증 나는 견적 단계 <span style="font-weight:400">(선택)</span></label>
+              <textarea id="pain" name="pain" maxlength="200"
+                placeholder="예: 부가세·선금 문구를 매번 다시 씀"></textarea>
+            </div>
+            <button type="submit">웨이트리스트 등록하고 첫 견적 미리보기 받기</button>
+            <p class="cta-hint">출시 알림 + 샘플 PDF. 카드 등록 없음.</p>
+            <p class="cta-msg" id="form-msg" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <aside class="hero-visual" aria-hidden="true">
+          <div class="doc">
+            <div class="doc-top">
+              <div>
+                <p class="doc-title">견적서</p>
+                <p class="doc-meta">No. BQ-2026-071 · 합성 디자인 스튜디오</p>
+              </div>
+              <div class="pill-stack">
+                <span class="pill"><i></i>부가세 포함</span>
+                <span class="pill"><i></i>유효 14일</span>
+                <span class="pill"><i></i>선금 40%</span>
+              </div>
+            </div>
+            <div class="lines">
+              <div class="line w95"></div>
+              <div class="line w80"></div>
+              <div class="line w60"></div>
+            </div>
+            <table class="table">
+              <thead><tr><th>항목</th><th>금액</th></tr></thead>
+              <tbody>
+                <tr><td>브랜드 사이트 리뉴얼</td><td>₩2,400,000</td></tr>
+                <tr><td>모바일 UI 킷</td><td>₩800,000</td></tr>
+                <tr><td>부가세 (10%)</td><td>₩320,000</td></tr>
+              </tbody>
+            </table>
+            <div class="total"><span>합계</span><span>₩3,520,000</span></div>
+            <p class="footnote">
+              본 견적은 발행일로부터 14일간 유효합니다. 계약 확정 시 총액의 40%를 선금으로 청구합니다.
+            </p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="below" aria-labelledby="qa-heading">
+        <h2 id="qa-heading">자주 묻는 질문</h2>
+        <div class="qa">
+          <details>
+            <summary>ChatGPT로 되지 않나요?</summary>
+            <p>금액·부가세 문구·브랜드 PDF·이전 단가 재사용이 한 흐름입니다. 채팅 복붙이 아닙니다.</p>
+          </details>
+          <details>
+            <summary>HoneyBook / 회계 스위트 쓰면?</summary>
+            <p>월 비용·학습이 과합니다. BriefQuote는 견적 한 장만 해결합니다.</p>
+          </details>
+          <details>
+            <summary>금액이 틀리면?</summary>
+            <p>최종 확정은 사람. AI는 항목화·초안만. 보내기 전 숫자 수정 가능.</p>
+          </details>
+          <details>
+            <summary>세금계산서까지?</summary>
+            <p>이번 버전 범위 밖. 견적 PDF + 조건 문구까지.</p>
+          </details>
+        </div>
+        <p class="price-note">예상 요금(검증 중, 확정 아님): ₩29,000/월 또는 월 10건 ₩19,000.</p>
+      </section>
+    </main>
+
+    <footer>
+      <p>© DailyLaunch · BriefQuote KR 검증 랜딩 · 합성 견적 예시 · 카피 LOCKED D1</p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var form = document.getElementById("waitlist-form");
+      var email = document.getElementById("email");
+      var role = document.getElementById("role");
+      var quotes = document.getElementById("quotes");
+      var pain = document.getElementById("pain");
+      var msg = document.getElementById("form-msg");
+      var KEY = "briefquote_waitlist_v2";
+
+      function setMsg(text, state) {
+        msg.textContent = text;
+        msg.dataset.state = state || "";
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var value = (email.value || "").trim();
+        var okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+        var okRole = !!role.value;
+        var okQuotes = !!quotes.value;
+        email.setAttribute("aria-invalid", okEmail ? "false" : "true");
+        role.setAttribute("aria-invalid", okRole ? "false" : "true");
+        quotes.setAttribute("aria-invalid", okQuotes ? "false" : "true");
+        if (!okEmail || !okRole || !okQuotes) {
+          setMsg("필수 항목을 확인해 주세요.", "error");
+          if (!okEmail) email.focus();
+          else if (!okRole) role.focus();
+          else quotes.focus();
+          return;
+        }
+        var entry = {
+          email: value,
+          role: role.value,
+          quotes_week: quotes.value,
+          pain: (pain.value || "").trim(),
+          variant: form.dataset.variant || "A",
+          source: "briefquote-kr-landing",
+          at: new Date().toISOString()
+        };
+        var endpoint = (form.dataset.endpoint || "").trim();
+        var btn = form.querySelector('button[type="submit"]');
+        btn.disabled = true;
+
+        function doneOk() {
+          try {
+            var list = JSON.parse(localStorage.getItem(KEY) || "[]");
+            list.push(entry);
+            localStorage.setItem(KEY, JSON.stringify(list));
+          } catch (_) {}
+          setMsg("등록됐어요. 샘플 견적 PDF와 오픈 일정을 메일로 보내드릴게요.", "ok");
+          form.reset();
+          email.removeAttribute("aria-invalid");
+          role.removeAttribute("aria-invalid");
+          quotes.removeAttribute("aria-invalid");
+          btn.disabled = false;
+        }
+
+        if (!endpoint) {
+          doneOk();
+          return;
+        }
+
+        fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(entry)
+        })
+          .then(function (res) {
+            if (!res.ok) throw new Error("bad status");
+            doneOk();
+          })
+          .catch(function () {
+            setMsg("제출에 실패했어요. 잠시 후 다시 시도해 주세요.", "error");
+            btn.disabled = false;
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

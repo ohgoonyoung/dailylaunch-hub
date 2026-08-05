@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DailyLaunch — 런치 허브</title>
+  <meta name="description" content="매일 새로 출시된 사업 아이템을 한곳에서. 바로가기 · 요약 · 데모." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@450;500;600;700&family=Newsreader:opsz,wght@16..72,500;16..72,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #12161c;
+      --ink-soft: #4a5563;
+      --ink-faint: #7a8494;
+      --paper: #f3f5f7;
+      --paper-2: #e7ebf0;
+      --surface: #ffffff;
+      --line: rgba(18, 22, 28, 0.10);
+      --line-strong: rgba(18, 22, 28, 0.18);
+      --accent: #1f6b4a;
+      --accent-soft: rgba(31, 107, 74, 0.12);
+      --accent-deep: #145038;
+      --live: #c45a12;
+      --live-soft: rgba(196, 90, 18, 0.12);
+      --paused: #6b7280;
+      --retired: #6b7280;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 24px;
+      --space-6: 40px;
+      --space-7: 64px;
+      --radius: 0;
+      --font-display: "Newsreader", "Apple SD Gothic Neo", serif;
+      --font-body: "Instrument Sans", "Apple SD Gothic Neo", sans-serif;
+      --max: 720px;
+      --tap: 44px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { color-scheme: light; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      font-weight: 450;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, #fafbfc 0%, var(--paper) 42%, var(--paper-2) 100%);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .shell {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 0 auto;
+      padding-bottom: var(--space-7);
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      min-height: 64px;
+      padding: var(--space-4) 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.35rem;
+      text-decoration: none;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1.375rem;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .brand em {
+      font-style: normal;
+      color: var(--accent);
+    }
+    .nav {
+      display: flex;
+      gap: 0;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .nav button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      min-height: 36px;
+      padding: 0 10px;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-soft);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+    .nav button[aria-current="page"] {
+      color: var(--ink);
+      border-bottom-color: var(--accent);
+    }
+    .nav button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .view { display: none; animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .view.is-active { display: block; }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .home-lead {
+      padding: var(--space-6) 0 var(--space-5);
+    }
+    .home-lead h1 {
+      margin: 0 0 var(--space-3);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: clamp(1.75rem, 4.5vw, 2.25rem);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .home-lead p {
+      margin: 0;
+      max-width: 34rem;
+      color: var(--ink-soft);
+      font-size: 1rem;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3) var(--space-5);
+      margin-top: var(--space-5);
+      font-size: 0.8125rem;
+      color: var(--ink-faint);
+    }
+    .meta-row strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .list-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 88px 104px;
+      gap: var(--space-3);
+      padding: 0 0 var(--space-2);
+      border-bottom: 1px solid var(--line-strong);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+    .launch-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .launch-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 88px 104px;
+      grid-template-rows: auto auto;
+      column-gap: var(--space-3);
+      row-gap: 2px;
+      align-items: center;
+      min-height: var(--tap);
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--line);
+      text-decoration: none;
+      transition: background 120ms ease;
+    }
+    .launch-date {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+      font-size: 0.8125rem;
+      color: var(--ink-faint);
+      font-variant-numeric: tabular-nums;
+    }
+    .launch-row > .status {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+      align-self: center;
+    }
+    .launch-row:hover,
+    .launch-row:focus-visible {
+      background: rgba(255, 255, 255, 0.65);
+    }
+    .launch-row:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .launch-name {
+      grid-column: 1;
+      grid-row: 1;
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .launch-oneliner {
+      grid-column: 1;
+      grid-row: 2;
+      font-size: 0.875rem;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .launch-row.is-paused .launch-name,
+    .launch-row.is-paused .launch-oneliner {
+      opacity: 0.72;
+    }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .status::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .status-live { color: var(--live); }
+    .status-soft_dep { color: var(--accent); }
+    .status-paused { color: var(--paused); }
+    .status-retired { color: var(--retired); }
+
+    .list-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-4);
+      margin-top: var(--space-5);
+    }
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: var(--tap);
+      padding: 0 18px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #fff;
+      font: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease;
+    }
+    .btn:hover { background: #000; }
+    .btn[aria-disabled="true"] {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+    }
+    .btn-ghost:hover { background: rgba(18, 22, 28, 0.04); }
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .hint {
+      font-size: 0.8125rem;
+      color: var(--ink-faint);
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: var(--space-5) 0 0;
+      min-height: 36px;
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-soft);
+      cursor: pointer;
+    }
+    .back:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .detail-head {
+      padding: var(--space-4) 0 var(--space-5);
+      border-bottom: 1px solid var(--line-strong);
+    }
+    .detail-kicker {
+      margin: 0 0 var(--space-2);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-deep);
+    }
+    .detail-head h1 {
+      margin: 0 0 var(--space-3);
+      font-family: var(--font-display);
+      font-size: clamp(1.875rem, 5vw, 2.5rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .detail-oneliner {
+      margin: 0;
+      max-width: 36rem;
+      font-size: 1.0625rem;
+      color: var(--ink-soft);
+    }
+    .url-note {
+      margin: var(--space-3) 0 0;
+      font-size: 0.8125rem;
+      color: var(--ink-faint);
+    }
+    .detail-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-4);
+      margin-top: var(--space-5);
+    }
+    .detail-meta dt {
+      margin: 0 0 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+    .detail-meta dd {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      word-break: break-all;
+    }
+    .feature-block {
+      margin-top: var(--space-6);
+    }
+    .feature-block h2 {
+      margin: 0 0 var(--space-3);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+    .feature-block ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .feature-block li {
+      position: relative;
+      padding: var(--space-3) 0 var(--space-3) 18px;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink-soft);
+      font-size: 0.975rem;
+    }
+    .feature-block li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 1.15em;
+      width: 8px;
+      height: 1px;
+      background: var(--accent);
+    }
+    .detail-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin-top: var(--space-6);
+    }
+
+    .shortcuts-lead {
+      padding: var(--space-6) 0 var(--space-4);
+    }
+    .shortcuts-lead h1 {
+      margin: 0 0 var(--space-2);
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 4.5vw, 2.125rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+    .shortcuts-lead p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.975rem;
+    }
+    .shortcut-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--line-strong);
+    }
+    .shortcut-row {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr) auto;
+      gap: var(--space-3);
+      align-items: center;
+      min-height: var(--tap);
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      text-decoration: none;
+    }
+    .shortcut-row:hover { background: rgba(255, 255, 255, 0.65); }
+    .shortcut-row:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .shortcut-idx {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.8125rem;
+      color: var(--ink-faint);
+    }
+    .shortcut-name {
+      font-weight: 600;
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .shortcut-go {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--accent-deep);
+      white-space: nowrap;
+    }
+
+    .empty {
+      padding: var(--space-7) 0;
+      text-align: left;
+    }
+    .empty h2 {
+      margin: 0 0 var(--space-2);
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+    }
+    .empty p { margin: 0; color: var(--ink-soft); }
+
+    @media (min-width: 860px) {
+      :root { --max: 820px; }
+      .shell { width: min(var(--max), calc(100% - 48px)); }
+      .home-lead { padding-top: var(--space-7); }
+      .list-head,
+      .launch-row {
+        grid-template-columns: minmax(0, 1fr) 104px 104px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .shell { width: min(var(--max), calc(100% - 28px)); }
+      .brand { font-size: 1.2rem; }
+      .nav button { padding: 0 8px; font-size: 0.8125rem; }
+      .list-head { display: none; }
+      .launch-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto auto auto;
+        padding: 14px 0;
+        align-items: start;
+      }
+      .launch-name { grid-column: 1; grid-row: 1; }
+      .launch-row > .status {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: start;
+        margin-top: 3px;
+        justify-content: flex-end;
+      }
+      .launch-oneliner {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .launch-date {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        align-self: start;
+      }
+      .detail-meta { grid-template-columns: 1fr; gap: var(--space-3); }
+      .list-foot { flex-direction: column; align-items: stretch; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <a class="brand" href="#home" data-nav="home" aria-label="DailyLaunch 홈">Daily<em>Launch</em></a>
+      <nav class="nav" aria-label="주요">
+        <button type="button" data-nav="home" aria-current="page">최신</button>
+        <button type="button" data-nav="shortcuts">바로가기</button>
+      </nav>
+    </header>
+
+    <section id="view-home" class="view is-active" aria-labelledby="home-title">
+      <div class="home-lead">
+        <h1 id="home-title">오늘 출시된 아이템</h1>
+        <p>매일 검증·랜딩까지 끝낸 사업 아이템을 쌓아 둡니다. 목록에서 바로 들어가거나 상세에서 기능을 확인하세요.</p>
+        <div class="meta-row">
+          <span>표시 <strong id="home-count">최신 7개</strong></span>
+          <span>카탈로그 <strong id="catalog-updated">—</strong></span>
+        </div>
+      </div>
+
+      <div class="list-head" aria-hidden="true">
+        <span>아이템</span>
+        <span>출시일</span>
+        <span>상태</span>
+      </div>
+      <ul class="launch-list" id="home-list"></ul>
+      <div class="list-foot">
+        <p class="hint">카드 그리드 없음 · 행 클릭 = 상세 · 바로가기 = soft_dep/live URL</p>
+        <button type="button" class="btn btn-ghost" data-nav="shortcuts">전체 바로가기</button>
+      </div>
+    </section>
+
+    <section id="view-detail" class="view" aria-labelledby="detail-title">
+      <button type="button" class="back" data-nav="home">← 최신 목록</button>
+      <header class="detail-head">
+        <p class="detail-kicker" id="d-kicker">Launch</p>
+        <h1 id="detail-title">—</h1>
+        <p class="detail-oneliner" id="d-oneliner"></p>
+        <p class="url-note" id="d-url-note" hidden></p>
+        <dl class="detail-meta">
+          <div>
+            <dt>상태</dt>
+            <dd><span class="status" id="d-status">—</span></dd>
+          </div>
+          <div>
+            <dt>출시일</dt>
+            <dd id="d-date">—</dd>
+          </div>
+          <div>
+            <dt>호스트</dt>
+            <dd id="d-host">—</dd>
+          </div>
+        </dl>
+      </header>
+      <div class="feature-block">
+        <h2>기능 요약</h2>
+        <ul id="d-features"></ul>
+      </div>
+      <div class="detail-cta">
+        <a class="btn" id="d-primary" href="#" target="_blank" rel="noopener">사이트 열기</a>
+        <a class="btn btn-ghost" id="d-demo" href="#" target="_blank" rel="noopener" hidden>데모</a>
+        <button type="button" class="btn btn-ghost" id="d-to-shortcuts" data-nav="shortcuts">바로가기 목록</button>
+      </div>
+    </section>
+
+    <section id="view-shortcuts" class="view" aria-labelledby="sc-title">
+      <div class="shortcuts-lead">
+        <h1 id="sc-title">바로가기</h1>
+        <p>임시 호스트·Live 아이템만. 한 번의 탭으로 랜딩으로 이동합니다.</p>
+      </div>
+      <ol class="shortcut-list" id="shortcut-list"></ol>
+    </section>
+  </div>
+
+  <script>
+    /**
+     * Production hub — CMO catalog schema v1.0.0 (DAI-97 / DAI-100).
+     * Data source: ./catalog.json (mirror of deliverables/launch-hub-catalog/).
+     * Visual/IA: deliverables/launch-hub-ux (DAI-96). No synthetic marketing rows.
+     */
+    const HOME_N = 7;
+    const CATALOG_URL = "./catalog.json";
+    const EMBEDDED_CATALOG = {
+  "schemaVersion": "1.0.0",
+  "updatedAt": "2026-08-05T00:04:34Z",
+  "items": [
+    {
+      "slug": "briefquote-kr",
+      "name": "BriefQuote KR",
+      "oneLiner": "카톡·메일 의뢰를 붙여넣으면, 3분 안에 부가세·유효기간·선금 조건이 들어간 견적 PDF.",
+      "featureBullets": [
+        "브리프 붙여넣기만으로 한국형 견적 항목을 한 흐름으로 정리",
+        "부가세·유효기간·선금 조건이 들어간 PDF 초안 — 보내기 전 숫자 수정 가능",
+        "웨이트리스트 등록으로 샘플 PDF와 출시 알림 받기 (카드 등록 없음)"
+      ],
+      "urls": {
+        "landing": "https://muddy-pond-3874.zerodeploy.app/",
+        "demo": "https://muddy-pond-3874.zerodeploy.app/"
+      },
+      "status": "live",
+      "launchedAt": "2026-07-21",
+      "tags": [
+        "freelancer",
+        "quote",
+        "kr",
+        "pdf"
+      ],
+      "ctaLabel": "데모 열어보기",
+      "sourceIssue": "DAI-8",
+      "urlNotes": "DAI-640 fresh Drop SoT 08-05 · demote prior 451 hosts"
+    },
+    {
+      "slug": "clausescan-kr",
+      "name": "ClauseScan KR",
+      "oneLiner": "서명 전에, 소프트웨어·포트폴리오·영상 납품 조항의 레드플래그를 2분 평문으로.",
+      "featureBullets": [
+        "업종 체크리스트로 위험 조항을 빠르게 표시",
+        "협상 문구 팩으로 바로 수정 제안",
+        "카드 없는 웨이트리스트"
+      ],
+      "urls": {
+        "landing": "https://billowing-butterfly-1462.zerodeploy.app/",
+        "demo": "https://billowing-butterfly-1462.zerodeploy.app/"
+      },
+      "status": "live",
+      "launchedAt": "2026-07-22",
+      "tags": [
+        "legal",
+        "freelancer",
+        "kr",
+        "waitlist"
+      ],
+      "ctaLabel": "사이트 열기",
+      "sourceIssue": "DAI-27",
+      "urlNotes": "DAI-640 fresh Drop SoT 08-05 · demote prior 451 hosts"
+    },
+    {
+      "slug": "paynudge",
+      "name": "PayNudge",
+      "oneLiner": "미수금을 쫓는 어색한 메일은 그만. PayNudge가 정중→단호 톤으로 대신 독촉합니다.",
+      "featureBullets": [
+        "정중한 톤에서 단호한 톤으로 자동 에스컬레이션",
+        "Stripe·PayPal·수동 인보이스까지 커버",
+        "결제되면 즉시 중지 — 카드 없는 웨이트리스트"
+      ],
+      "urls": {
+        "landing": "https://long-waterfall-5748.zerodeploy.app/",
+        "demo": "https://long-waterfall-5748.zerodeploy.app/"
+      },
+      "status": "live",
+      "launchedAt": "2026-07-23",
+      "tags": [
+        "ar",
+        "dunning",
+        "b2b",
+        "kr"
+      ],
+      "ctaLabel": "사이트 열기",
+      "sourceIssue": "DAI-148",
+      "urlNotes": "DAI-640 fresh Drop SoT 08-05 · demote prior 451 hosts"
+    },
+    {
+      "slug": "proofdrop-kr",
+      "name": "ProofDrop KR",
+      "oneLiner": "고객 후기를 카카오로 받아, 제안서에 바로 붙이세요.",
+      "featureBullets": [
+        "디자인·브랜딩·개발·퍼포먼스 마케팅 에이전시 또는 솔로~10인",
+        "월 제안서 **≥5건** (이상적으로 10건+)",
+        "고객 커뮤니케이션: **카카오톡 / 카카오 공유**가 일상"
+      ],
+      "urls": {
+        "landing": "/review/proofdrop-kr/",
+        "demo": "/review/proofdrop-kr/"
+      },
+      "status": "soft_dep",
+      "launchedAt": "2026-07-24",
+      "tags": [
+        "day0",
+        "review",
+        "kr"
+      ],
+      "ctaLabel": "리뷰 페이지 열기",
+      "sourceIssue": "DAI-329",
+      "urlNotes": "DAI-640 — Day-0 review on ZD hub /review/"
+    },
+    {
+      "slug": "portallite-kr",
+      "name": "PortalLite KR",
+      "oneLiner": "납품물 승인만 — 클라이언트가 링크 하나로 승인/수정요청.",
+      "featureBullets": [
+        "디자인·브랜딩·모션·웹 제작 솔로~10인",
+        "클라이언트 커뮤니케이션: 카카오·이메일 혼용, **계정 만들라고 하면 이탈** 경험 있음",
+        "고통: “이메일 첨부 버전 혼선” · “구두 OK인데 나중에 번복” · Notion 페이지 권한/복잡도 · Frame.io는 과함/비쌈"
+      ],
+      "urls": {
+        "landing": "/review/portallite-kr/",
+        "demo": "/review/portallite-kr/"
+      },
+      "status": "soft_dep",
+      "launchedAt": "2026-07-25",
+      "tags": [
+        "day0",
+        "review",
+        "kr"
+      ],
+      "ctaLabel": "리뷰 페이지 열기",
+      "sourceIssue": "DAI-356",
+      "urlNotes": "DAI-640 — Day-0 review on ZD hub /review/"
+    },
+    {
+      "slug": "meet-client-mail",
+      "name": "Meet→Client Mail",
+      "oneLiner": "미팅 끝 → 고객에게 보낼 업데이트 메일 초안.",
+      "featureBullets": [
+        "컨설팅·디자인·마케팅·웹 제작 솔로~15인",
+        "**주 3회+** 고객 대면/화상 미팅",
+        "습관: 미팅 후 카카오 요약 + 이메일 정리 병행, “매주 금요일 진행 메일” 압박"
+      ],
+      "urls": {
+        "landing": "/review/meet-client-mail/",
+        "demo": "/review/meet-client-mail/"
+      },
+      "status": "soft_dep",
+      "launchedAt": "2026-07-26",
+      "tags": [
+        "day0",
+        "review",
+        "kr"
+      ],
+      "ctaLabel": "리뷰 페이지 열기",
+      "sourceIssue": "DAI-394",
+      "urlNotes": "DAI-640 — Day-0 review on ZD hub /review/"
+    },
+    {
+      "slug": "paychase-lite",
+      "name": "PayChase Lite",
+      "oneLiner": "연체 인보이스만 넣으면, 공손→단호 리마인더가 스케줄대로 나갑니다. (회계 스위트 없이)",
+      "featureBullets": [
+        "연체 인보이스 입력 → 리마인더 스케줄",
+        "공손에서 단호로 톤 에스컬레이션",
+        "회계 스위트 없이 시작하는 라이트 버전"
+      ],
+      "urls": {
+        "landing": "https://shy-rain-9900.zerodeploy.app/",
+        "demo": "https://shy-rain-9900.zerodeploy.app/"
+      },
+      "status": "live",
+      "launchedAt": "2026-07-27",
+      "tags": [
+        "ar",
+        "chase",
+        "b2b",
+        "kr"
+      ],
+      "ctaLabel": "사이트 열기",
+      "sourceIssue": "DAI-421",
+      "urlNotes": "DAI-640 fresh Drop SoT 08-05 · demote prior 451 hosts"
+    },
+    {
+      "slug": "storereply-lite",
+      "name": "StoreReply Lite",
+      "oneLiner": "문의·리뷰 붙여넣기 → 스마트스토어에 올릴 답글 초안.",
+      "featureBullets": [
+        "스마트스토어 중심(쿠팡/11번가 병행 OK), 솔로~10인",
+        "**일 10건+** Q&A·리뷰·주문문의 답글",
+        "습관: 엑셀/메모 템플릿 + 카카오톡 복붙 + ChatGPT 붙여넣기"
+      ],
+      "urls": {
+        "landing": "/review/storereply-lite/",
+        "demo": "/review/storereply-lite/"
+      },
+      "status": "soft_dep",
+      "launchedAt": "2026-07-27",
+      "tags": [
+        "day0",
+        "review",
+        "kr"
+      ],
+      "ctaLabel": "리뷰 페이지 열기",
+      "sourceIssue": "DAI-423",
+      "urlNotes": "DAI-640 — Day-0 review on ZD hub /review/"
+    },
+    {
+      "slug": "quotediff-kr",
+      "name": "QuoteDiff KR",
+      "oneLiner": "여러 견적 붙여넣기 → 가격·범위·빠진 항목 차이 한 장 요약.",
+      "featureBullets": [
+        "디자인·개발·영상·마케팅 에이전시 또는 중간 관리 프리랜서",
+        "**월 2회+** 외주/하청/벤더 견적 2장 이상 비교",
+        "습관: 엑셀/노션 표 + 카톡 PDF 열어두고 눈대중 · ChatGPT에 “비교해줘” 복붙"
+      ],
+      "urls": {
+        "landing": "/review/quotediff-kr/",
+        "demo": "/review/quotediff-kr/"
+      },
+      "status": "soft_dep",
+      "launchedAt": "2026-07-28",
+      "tags": [
+        "day0",
+        "review",
+        "kr"
+      ],
+      "ctaLabel": "리뷰 페이지 열기",
+      "sourceIssue": "DAI-471",
+      "urlNotes": "DAI-640 — Day-0 review on ZD hub /review/"
+    },
+    {
+      "slug": "seatfill-kr",
+      "name": "SeatFill KR",
+      "oneLiner": "빈 예약 슬롯 알려주기 → 보낼 할인·리마인드·빈자리 초대 초안.",
+      "featureBullets": [
+        "피부·치과·한의 소형 클리닉, 헤어/네일/속눈썹 살롱, 1:1·소그룹 학원·튜터",
+        "**주 3회+** 빈 슬롯 또는 당일 취소가 생김",
+        "습관: 네이버예약/카카오톡 채널 + 수기 메모 + ChatGPT에 “빈자리 안내 써줘”"
+      ],
+      "urls": {
+        "landing": "/review/seatfill-kr/",
+        "demo": "/review/seatfill-kr/"
+      },
+      "status": "soft_dep",
+      "launchedAt": "2026-07-29",
+      "tags": [
+        "day0",
+        "review",
+        "kr"
+      ],
+      "ctaLabel": "리뷰 페이지 열기",
+      "sourceIssue": "DAI-485",
+      "urlNotes": "DAI-640 — Day-0 review on ZD hub /review/"
+    },
+    {
+      "slug": "refundtrack-kr",
+      "name": "RefundTrack KR",
+      "oneLiner": "환불·교환·AS 건 붙여넣기 → 고객·내부용 상태 타임라인 초안.",
+      "featureBullets": [
+        "스마트스토어 중심(쿠팡/11번가 병행 OK), 솔로~10인",
+        "**주 5건+** 환불·교환·AS(또는 이에 준하는 after-sales) 처리",
+        "습관: 엑셀/메모 + 카카오톡 복붙 + ChatGPT에 “상태 안내 써줘”"
+      ],
+      "urls": {
+        "landing": "/review/refundtrack-kr/",
+        "demo": "/review/refundtrack-kr/"
+      },
+      "status": "soft_dep",
+      "launchedAt": "2026-07-30",
+      "tags": [
+        "day0",
+        "review",
+        "kr"
+      ],
+      "ctaLabel": "리뷰 페이지 열기",
+      "sourceIssue": "DAI-548",
+      "urlNotes": "DAI-640 — Day-0 review on ZD hub /review/"
+    },
+    {
+      "slug": "leadsheet-kr",
+      "name": "LeadSheet KR",
+      "oneLiner": "오프라인 이벤트 명함 → CRM에 넣을 팔로업 한 줄 (누구 / 회사 / 다음 ask).",
+      "featureBullets": [
+        "B2B SaaS·에이전시·하드웨어 등, 솔로~10인 GTM",
+        "**월 1회+** 밋업·컨퍼런스·데모데이에서 명함/연락처를 수집",
+        "습관: 명함 사진 + 메모앱/엑셀 + ChatGPT에 “팔로업 메일 써줘” + Notion/HubSpot/시트에 나중에 옮김"
+      ],
+      "urls": {
+        "landing": "/review/leadsheet-kr/",
+        "demo": "/review/leadsheet-kr/"
+      },
+      "status": "soft_dep",
+      "launchedAt": "2026-07-31",
+      "tags": [
+        "day0",
+        "review",
+        "kr"
+      ],
+      "ctaLabel": "리뷰 페이지 열기",
+      "sourceIssue": "DAI-560",
+      "urlNotes": "DAI-640 — Day-0 review on ZD hub /review/"
+    },
+    {
+      "slug": "slotconfirm-kr",
+      "name": "SlotConfirm KR",
+      "oneLiner": "예약 직후 → 시간·장소·준비물 확정 카톡/문자 초안.",
+      "featureBullets": [
+        "피부·치과·한의 소형 클리닉, 헤어/네일/속눈썹 살롱, 1:1 상담·컨설트 오퍼레이터",
+        "**주 10건+** 신규/재예약이 잡히고, 확정 안내를 수동 카톡/문자로 보냄",
+        "습관: 네이버예약/카카오톡 채널 + 수기 템플릿 복붙 + ChatGPT에 “예약 확정 문자 써줘”"
+      ],
+      "urls": {
+        "landing": "/review/slotconfirm-kr/",
+        "demo": "/review/slotconfirm-kr/"
+      },
+      "status": "soft_dep",
+      "launchedAt": "2026-08-01",
+      "tags": [
+        "day0",
+        "review",
+        "kr"
+      ],
+      "ctaLabel": "리뷰 페이지 열기",
+      "sourceIssue": "DAI-585",
+      "urlNotes": "DAI-640 — Day-0 review on ZD hub /review/"
+    },
+    {
+      "slug": "noshowshield-kr",
+      "name": "NoShowShield KR",
+      "oneLiner": "예약 전날 → 노쇼 방지 카톡/문자 초안 (리마인드 + 보증금·취소 정책 넛지).",
+      "featureBullets": [
+        "피부·치과·한의 소형 클리닉, 헤어/네일/속눈썹 살롱, 1:1 상담·컨설트 오퍼레이터",
+        "**주 10건+** 예약이 있고, 전날 리마인드·정책 넛지를 수동 카톡/문자로 보냄",
+        "습관: 네이버예약/카카오톡 채널 기본 알림 + 수기 템플릿 복붙 + ChatGPT에 “노쇼 방지 문자 써줘”"
+      ],
+      "urls": {
+        "landing": "/review/noshowshield-kr/",
+        "demo": "/review/noshowshield-kr/"
+      },
+      "status": "soft_dep",
+      "launchedAt": "2026-08-02",
+      "tags": [
+        "day0",
+        "review",
+        "kr"
+      ],
+      "ctaLabel": "리뷰 페이지 열기",
+      "sourceIssue": "DAI-605",
+      "urlNotes": "DAI-640 — Day-0 review on ZD hub /review/"
+    },
+    {
+      "slug": "invoicechase-kr",
+      "name": "InvoiceChase KR",
+      "oneLiner": "세금계산서·인보이스 발행 직후 → 카톡/문자/메일 입금 독촉 초안.",
+      "featureBullets": [
+        "디자인·개발·컨설팅·콘텐츠·마케팅·소형 도급 B2B, 솔로~10인",
+        "**월 세금계산서/청구 5건+**, 입금 기한 추적이 일상",
+        "습관: 홈택스/더존/엑셀 + 카카오톡 복붙 + ChatGPT에 “입금 독촉 써줘”"
+      ],
+      "urls": {
+        "landing": "/review/invoicechase-kr/",
+        "demo": "/review/invoicechase-kr/"
+      },
+      "status": "soft_dep",
+      "launchedAt": "2026-08-03",
+      "tags": [
+        "day0",
+        "review",
+        "kr"
+      ],
+      "ctaLabel": "리뷰 페이지 열기",
+      "sourceIssue": "DAI-611",
+      "urlNotes": "DAI-640 — Day-0 review on ZD hub /review/"
+    }
+  ]
+};
+const STATUS_LABEL = {
+      soft_dep: "임시 호스트",
+      live: "Live",
+      paused: "일시중지",
+      retired: "Retired",
+      draft: "Draft"
+    };
+
+    let catalog = { schemaVersion: "1.0.0", updatedAt: "", items: [] };
+    let loadError = null;
+
+    const views = {
+      home: document.getElementById("view-home"),
+      detail: document.getElementById("view-detail"),
+      shortcuts: document.getElementById("view-shortcuts")
+    };
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function hostLabel(url) {
+      try {
+        return new URL(url).host;
+      } catch {
+        return url;
+      }
+    }
+
+    function compareNewest(a, b) {
+      if (a.launchedAt !== b.launchedAt) return a.launchedAt < b.launchedAt ? 1 : -1;
+      return a.name.localeCompare(b.name, "ko");
+    }
+
+    function sortedVisibleHome(items) {
+      return items
+        .filter((x) => x.status === "soft_dep" || x.status === "live" || x.status === "paused")
+        .sort(compareNewest)
+        .slice(0, HOME_N);
+    }
+
+    function shortcutItems(items) {
+      return items
+        .filter((x) => x.status === "soft_dep" || x.status === "live")
+        .sort(compareNewest);
+    }
+
+    function showView(name) {
+      Object.entries(views).forEach(([key, el]) => {
+        el.classList.toggle("is-active", key === name);
+      });
+      document.querySelectorAll(".nav button").forEach((btn) => {
+        const on = name === "detail" ? false : btn.dataset.nav === name;
+        btn.setAttribute("aria-current", on ? "page" : "false");
+      });
+      if (name !== "detail") window.scrollTo(0, 0);
+    }
+
+    function navigate(hash) {
+      const h = (hash || "#/").replace(/^#/, "");
+      if (h === "/go" || h === "shortcuts" || h === "/shortcuts") {
+        showView("shortcuts");
+        return;
+      }
+      const m = h.match(/^\/i\/([a-z0-9-]+)$/i);
+      if (m) {
+        openDetail(m[1], false);
+        return;
+      }
+      showView("home");
+    }
+
+    function openDetail(slug, pushHash) {
+      const item = catalog.items.find((x) => x.slug === slug);
+      if (!item) {
+        showView("home");
+        return;
+      }
+      if (pushHash !== false) {
+        const next = "#/i/" + slug;
+        if (location.hash !== next) history.pushState(null, "", next);
+      }
+
+      document.getElementById("detail-title").textContent = item.name;
+      document.getElementById("d-oneliner").textContent = item.oneLiner;
+      document.getElementById("d-kicker").textContent =
+        item.status === "soft_dep" ? "Launch · 임시 호스트" : "Launch";
+      document.getElementById("d-date").textContent = item.launchedAt;
+      document.getElementById("d-host").textContent = hostLabel(item.urls.landing);
+
+      const st = document.getElementById("d-status");
+      st.className = "status status-" + item.status;
+      st.textContent = STATUS_LABEL[item.status] || item.status;
+
+      const note = document.getElementById("d-url-note");
+      if (item.status === "soft_dep" && item.urlNotes) {
+        note.hidden = false;
+        note.textContent = item.urlNotes;
+      } else {
+        note.hidden = true;
+        note.textContent = "";
+      }
+
+      document.getElementById("d-features").innerHTML = (item.featureBullets || [])
+        .map((f) => `<li>${esc(f)}</li>`)
+        .join("");
+
+      const primary = document.getElementById("d-primary");
+      const demo = document.getElementById("d-demo");
+      const paused = item.status === "paused" || item.status === "retired";
+      primary.textContent = item.ctaLabel || "사이트 열기";
+      if (paused) {
+        primary.removeAttribute("href");
+        primary.setAttribute("aria-disabled", "true");
+      } else {
+        primary.href = item.urls.landing;
+        primary.setAttribute("aria-disabled", "false");
+      }
+
+      const distinctDemo = item.urls.demo && item.urls.demo !== item.urls.landing;
+      if (distinctDemo && !paused) {
+        demo.hidden = false;
+        demo.href = item.urls.demo;
+      } else {
+        demo.hidden = true;
+      }
+
+      showView("detail");
+    }
+
+    function renderHome() {
+      const list = document.getElementById("home-list");
+      if (loadError) {
+        list.innerHTML = `
+          <li class="empty">
+            <h2>카탈로그를 불러오지 못했습니다</h2>
+            <p>${esc(loadError)}</p>
+            <p><button type="button" class="btn" id="retry-load">다시 시도</button></p>
+          </li>`;
+        document.getElementById("retry-load")?.addEventListener("click", () => loadCatalog());
+        return;
+      }
+
+      const slice = sortedVisibleHome(catalog.items);
+      document.getElementById("home-count").textContent = `최신 ${slice.length}개`;
+      document.getElementById("catalog-updated").textContent =
+        (catalog.updatedAt || "").slice(0, 10) || "—";
+
+      if (!slice.length) {
+        list.innerHTML = `
+          <li class="empty">
+            <h2>아직 출시된 아이템이 없습니다</h2>
+            <p>카탈로그에 soft_dep 또는 live 아이템이 등록되면 여기에 나타납니다.</p>
+          </li>`;
+        return;
+      }
+
+      list.innerHTML = slice.map((item) => `
+        <li>
+          <a class="launch-row${item.status === "paused" ? " is-paused" : ""}" href="#/i/${esc(item.slug)}" data-slug="${esc(item.slug)}">
+            <span class="launch-name">${esc(item.name)}</span>
+            <span class="launch-oneliner">${esc(item.oneLiner)}</span>
+            <span class="launch-date">${esc(item.launchedAt.slice(5))}</span>
+            <span class="status status-${esc(item.status)}">${esc(STATUS_LABEL[item.status] || item.status)}</span>
+          </a>
+        </li>
+      `).join("");
+
+      list.querySelectorAll("[data-slug]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.preventDefault();
+          openDetail(el.dataset.slug, true);
+        });
+      });
+    }
+
+    function renderShortcuts() {
+      const items = shortcutItems(catalog.items);
+      const ol = document.getElementById("shortcut-list");
+      if (loadError) {
+        ol.innerHTML = `
+          <li class="empty">
+            <h2>카탈로그를 불러오지 못했습니다</h2>
+            <p>${esc(loadError)}</p>
+          </li>`;
+        return;
+      }
+      if (!items.length) {
+        ol.innerHTML = `
+          <li class="empty">
+            <h2>바로갈 아이템이 없습니다</h2>
+            <p>soft_dep 또는 live 상태가 되면 여기에 링크가 생깁니다.</p>
+          </li>`;
+        return;
+      }
+      ol.innerHTML = items.map((item, i) => `
+        <li>
+          <a class="shortcut-row" href="${esc(item.urls.landing)}" target="_blank" rel="noopener">
+            <span class="shortcut-idx">${String(i + 1).padStart(2, "0")}</span>
+            <span class="shortcut-name">${esc(item.name)}</span>
+            <span class="shortcut-go">열기 →</span>
+          </a>
+        </li>
+      `).join("");
+    }
+
+    function goNav(name) {
+      if (name === "shortcuts") {
+        history.pushState(null, "", "#/go");
+        showView("shortcuts");
+        return;
+      }
+      history.pushState(null, "", "#/");
+      showView("home");
+    }
+
+    document.querySelectorAll("[data-nav]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        const name = el.dataset.nav;
+        if (!name || name === "detail") return;
+        if (el.tagName === "A") e.preventDefault();
+        goNav(name);
+      });
+    });
+
+    window.addEventListener("hashchange", () => navigate(location.hash));
+    window.addEventListener("popstate", () => navigate(location.hash));
+
+    async function loadCatalog() {
+      loadError = null;
+      const list = document.getElementById("home-list");
+      list.innerHTML = `
+        <li class="empty">
+          <h2>불러오는 중…</h2>
+          <p>카탈로그를 읽고 있습니다.</p>
+        </li>`;
+      try {
+        const data = (typeof EMBEDDED_CATALOG !== "undefined" && EMBEDDED_CATALOG)
+          ? EMBEDDED_CATALOG
+          : await (async () => {
+              const res = await fetch(CATALOG_URL, { cache: "no-store" });
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              return res.json();
+            })();
+        if (!data || !Array.isArray(data.items)) throw new Error("invalid catalog shape");
+        catalog = data;
+        renderHome();
+        renderShortcuts();
+        navigate(location.hash || "#/");
+      } catch (err) {
+        loadError = err && err.message ? err.message : "unknown error";
+        renderHome();
+        renderShortcuts();
+      }
+    }
+
+    loadCatalog();
+  </script>
+</body>
+</html>

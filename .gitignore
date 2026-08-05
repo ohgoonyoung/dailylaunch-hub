@@ -1,0 +1,5 @@
+.claim-token
+*.claim-token
+.DS_Store
+.env
+.env.*

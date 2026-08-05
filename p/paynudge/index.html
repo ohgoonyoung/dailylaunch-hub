@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PayNudge — Join the waitlist</title>
+  <meta name="description" content="Stop writing awkward chase emails. PayNudge sends polite-to-firm payment reminders that stop when paid." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #14201c;
+      --ink-soft: #3d4f47;
+      --muted: #5f7268;
+      --paper: #e8f0eb;
+      --surface: #f4f8f5;
+      --line: rgba(20, 32, 28, 0.12);
+      --pine: #1a4d3e;
+      --pine-mid: #246b55;
+      --accent: #c45c26;
+      --ok: #1f6b4a;
+      --err: #a33b2b;
+      --space-2: 8px;
+      --space-3: 16px;
+      --space-4: 24px;
+      --space-5: 40px;
+      --space-6: 64px;
+      --font-display: "Instrument Serif", Georgia, serif;
+      --font-body: "DM Sans", system-ui, sans-serif;
+      --target: 44px;
+      --max: 720px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background:
+        radial-gradient(900px 520px at 8% -12%, rgba(36, 107, 85, 0.28), transparent 55%),
+        radial-gradient(700px 420px at 100% 0%, rgba(196, 92, 38, 0.12), transparent 50%),
+        linear-gradient(180deg, #d5e6dc 0%, var(--paper) 45%, #dde8e1 100%);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .shell { width: min(var(--max), calc(100% - 32px)); margin: 0 auto; }
+    .top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: var(--space-4) 0 0;
+      gap: var(--space-3);
+    }
+    .brand {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 4vw, 2.25rem);
+      letter-spacing: -0.02em;
+      color: var(--pine);
+      text-decoration: none;
+      line-height: 1;
+    }
+    .top-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: right;
+      max-width: 12rem;
+    }
+    .hero {
+      padding: var(--space-5) 0 var(--space-4);
+      animation: rise 0.7s ease-out both;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: none; }
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(2rem, 5.5vw, 2.85rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 var(--space-3);
+      max-width: 18ch;
+    }
+    .hero .support {
+      margin: 0 0 var(--space-4);
+      color: var(--ink-soft);
+      font-size: 1.05rem;
+      max-width: 40ch;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: var(--target);
+      padding: 0 1.25rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font: inherit;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--pine); color: #f4faf7; }
+    .btn-primary:hover { background: var(--pine-mid); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border-color: var(--line);
+      font-weight: 500;
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+    .objections {
+      padding: var(--space-5) 0;
+      border-top: 1px solid var(--line);
+      animation: rise 0.8s 0.12s ease-out both;
+    }
+    .objections h2 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 1.65rem;
+      margin: 0 0 var(--space-4);
+    }
+    .objections dl { margin: 0; display: grid; gap: var(--space-3); }
+    .objections .obj {
+      margin: 0;
+      padding: var(--space-3) var(--space-4);
+      background: rgba(244, 248, 245, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .objections dt { font-weight: 650; margin-bottom: 6px; }
+    .objections dd { margin: 0; color: var(--ink-soft); }
+    .waitlist {
+      padding: var(--space-5) 0 var(--space-6);
+      border-top: 1px solid var(--line);
+      animation: rise 0.85s 0.2s ease-out both;
+    }
+    .waitlist h2 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 1.65rem;
+      margin: 0 0 var(--space-2);
+    }
+    .waitlist .lead {
+      margin: 0 0 var(--space-4);
+      color: var(--ink-soft);
+    }
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 550;
+    }
+    .hint { font-weight: 400; color: var(--muted); font-size: 0.8rem; }
+    input, select {
+      min-height: var(--target);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0 12px;
+      font: inherit;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    input[aria-invalid="true"], select[aria-invalid="true"] {
+      border-color: var(--err);
+      outline: 2px solid rgba(163, 59, 43, 0.2);
+    }
+    .hp {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    .form-grid {
+      display: grid;
+      gap: var(--space-3);
+    }
+    @media (min-width: 640px) {
+      .form-grid.two { grid-template-columns: 1fr 1fr; }
+    }
+    .form-actions { margin-top: var(--space-4); display: grid; gap: var(--space-2); }
+    .form-note { margin: 0; font-size: 0.85rem; color: var(--muted); }
+    .pay-placeholder {
+      margin: var(--space-3) 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-left: 3px solid rgba(196, 92, 38, 0.45);
+      padding-left: 12px;
+    }
+    .form-msg { min-height: 1.4em; margin: var(--space-3) 0 0; font-weight: 550; }
+    .form-msg[data-state="ok"] { color: var(--ok); }
+    .form-msg[data-state="error"] { color: var(--err); }
+    footer {
+      padding-bottom: var(--space-5);
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      padding-top: var(--space-4);
+    }
+    .cto-badge {
+      display: inline-block;
+      margin-top: var(--space-2);
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="shell top">
+    <a class="brand" href="#top" id="top">PayNudge</a>
+    <p class="top-note">Day-1 capture · free waitlist</p>
+  </header>
+
+  <main>
+    <section class="shell hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">Stop writing awkward chase emails. PayNudge chases for you.</h1>
+      <p class="support">Stripe, PayPal, or manual invoices — polite-to-firm sequences that stop the moment you’re paid.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#waitlist">Join the waitlist</a>
+        <span class="btn btn-ghost" aria-disabled="true">$19 early-bird — Board gate</span>
+      </div>
+      <p class="cto-badge">CTO interim host · UX visual may replace chrome · capture contract locked</p>
+    </section>
+
+    <section class="shell objections" aria-labelledby="obj-title">
+      <h2 id="obj-title">Common objections</h2>
+      <!-- Objection trio: Day-0 / DAI-181 copy-lock meaning. Obj2 must name Bonsai (Recognition over Recall). -->
+      <dl>
+        <div class="obj">
+          <dt>“Stripe already has reminders?”</dt>
+          <dd>Built-in reminders are weak on cadence, tone, aging, and escalation. PayNudge is a recovery sequence, not a ping.</dd>
+        </div>
+        <div class="obj">
+          <dt>“Bonsai / all-in-one already?”</dt>
+          <dd>Don’t migrate the suite. Attach chase-only — one job for late invoices.</dd>
+        </div>
+        <div class="obj">
+          <dt>“Will clients get annoyed?”</dt>
+          <dd>Polite → firm steps, auto-stop on payment or reply, relationship-safe templates.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="shell waitlist" id="waitlist" aria-labelledby="wait-title">
+      <h2 id="wait-title">Join the waitlist</h2>
+      <p class="lead">Tell us how you invoice. We’ll notify you at early access — no payment today.</p>
+      <!-- IMMUTABLE capture contract (DAI-154): data-endpoint + DOM ids + payload keys -->
+      <form id="waitlist-form" novalidate
+        data-endpoint="https://webhook.site/0b6a4f27-6c1b-410e-ac32-badf1990d95e"
+        data-endpoint-status="locked"
+        data-variant="A"
+        data-product="paynudge">
+        <div class="hp" aria-hidden="true">
+          <label>Company website <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+        </div>
+        <div class="form-grid two">
+          <label for="email">
+            Email <span class="hint">(required)</span>
+            <input id="email" type="email" name="email" required autocomplete="email"
+              inputmode="email" placeholder="you@studio.com" />
+          </label>
+          <label for="role">
+            Role <span class="hint">(required)</span>
+            <select id="role" name="role" required>
+              <option value="" disabled selected>Select</option>
+              <option value="solo_freelancer">Solo freelancer</option>
+              <option value="studio_2_5">Studio (2–5)</option>
+              <option value="agency_ar">Agency / AR owner</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-grid two" style="margin-top: 16px;">
+          <label for="invoice_band">
+            Monthly invoices <span class="hint">(required)</span>
+            <select id="invoice_band" name="invoice_band" required>
+              <option value="" disabled selected>Select</option>
+              <option value="1_4">1–4</option>
+              <option value="5_15">5–15</option>
+              <option value="16_50">16–50</option>
+              <option value="50_plus">50+</option>
+            </select>
+          </label>
+          <label for="tool">
+            Invoice tool <span class="hint">(required)</span>
+            <select id="tool" name="tool" required>
+              <option value="" disabled selected>Select</option>
+              <option value="stripe">Stripe</option>
+              <option value="paypal">PayPal</option>
+              <option value="wave">Wave</option>
+              <option value="pdf_email">PDF + email</option>
+              <option value="qb_xero">QuickBooks / Xero</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Join the waitlist</button>
+          <p class="form-note">Launch updates only. No payment required. We don’t ask for client data.</p>
+        </div>
+        <p class="pay-placeholder" role="note">
+          Early-bird Solo $19/mo — Payment Link deferred pending Board approval (placeholder only).
+        </p>
+        <p class="form-msg" id="form-msg" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <footer class="shell">
+      <p><strong>Note.</strong> PayNudge is not a collections agency or accounting suite. Day-1 waitlist for freelancers who invoice outside heavy AR stacks.</p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var form = document.getElementById("waitlist-form");
+      var email = document.getElementById("email");
+      var role = document.getElementById("role");
+      var band = document.getElementById("invoice_band");
+      var tool = document.getElementById("tool");
+      var website = document.getElementById("website");
+      var msg = document.getElementById("form-msg");
+      var KEY = "paynudge_waitlist_v1";
+      var COOLDOWN_MS = 15000;
+      if (!form || !email || !role || !band || !tool || !msg) return;
+
+      function setMsg(text, state) {
+        msg.textContent = text;
+        msg.dataset.state = state || "";
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if ((website.value || "").trim()) {
+          setMsg("Thanks — you’re on the list.", "ok");
+          form.reset();
+          return;
+        }
+        var value = (email.value || "").trim().toLowerCase();
+        var okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+        var okRole = !!role.value;
+        var okBand = !!band.value;
+        var okTool = !!tool.value;
+        email.setAttribute("aria-invalid", okEmail ? "false" : "true");
+        role.setAttribute("aria-invalid", okRole ? "false" : "true");
+        band.setAttribute("aria-invalid", okBand ? "false" : "true");
+        tool.setAttribute("aria-invalid", okTool ? "false" : "true");
+        if (!okEmail || !okRole || !okBand || !okTool) {
+          setMsg("Please complete the required fields.", "error");
+          if (!okEmail) email.focus();
+          else if (!okRole) role.focus();
+          else if (!okBand) band.focus();
+          else tool.focus();
+          return;
+        }
+        try {
+          var last = Number(localStorage.getItem(KEY + "_ts") || 0);
+          if (last && Date.now() - last < COOLDOWN_MS) {
+            setMsg("Please wait a few seconds before submitting again.", "error");
+            return;
+          }
+          var prior = JSON.parse(localStorage.getItem(KEY) || "[]");
+          if (prior.some(function (x) { return x && x.email === value; })) {
+            setMsg("You’re already on this device’s waitlist.", "ok");
+            return;
+          }
+        } catch (_) {}
+
+        var entry = {
+          email: value,
+          role: role.value,
+          invoice_band: band.value,
+          tool: tool.value,
+          variant: form.dataset.variant || "A",
+          source: "paynudge-waitlist",
+          product: "paynudge",
+          at: new Date().toISOString()
+        };
+        var endpoint = (form.dataset.endpoint || "").trim();
+        var btn = form.querySelector('button[type="submit"]');
+        btn.disabled = true;
+
+        function doneOk() {
+          try {
+            var list = JSON.parse(localStorage.getItem(KEY) || "[]");
+            list.push(entry);
+            localStorage.setItem(KEY, JSON.stringify(list));
+            localStorage.setItem(KEY + "_ts", String(Date.now()));
+          } catch (_) {}
+          setMsg("You’re on the list. We’ll email early access.", "ok");
+          form.reset();
+          email.removeAttribute("aria-invalid");
+          role.removeAttribute("aria-invalid");
+          band.removeAttribute("aria-invalid");
+          tool.removeAttribute("aria-invalid");
+          btn.disabled = false;
+        }
+
+        if (!endpoint) {
+          doneOk();
+          return;
+        }
+
+        fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(entry)
+        })
+          .then(function (res) {
+            if (!res.ok) throw new Error("bad status");
+            doneOk();
+          })
+          .catch(function () {
+            setMsg("Submit failed. Please try again in a moment.", "error");
+            btn.disabled = false;
+          });
+      });
+    })();
+  </script>
+</body>
+</html>
